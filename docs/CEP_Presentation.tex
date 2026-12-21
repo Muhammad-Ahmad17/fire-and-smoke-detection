@@ -1,0 +1,414 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\definecolor{ComsatsNavy}{HTML}{17365D}
+\definecolor{ComsatsBlue}{HTML}{2878A0}
+\definecolor{AlertRed}{HTML}{C74343}
+\definecolor{SoftGray}{HTML}{F3F5F7}
+\definecolor{DarkGray}{HTML}{30343B}
+
+\setbeamercolor{structure}{fg=ComsatsNavy}
+\setbeamercolor{frametitle}{bg=ComsatsNavy,fg=white}
+\setbeamercolor{title}{fg=ComsatsNavy}
+\setbeamercolor{subtitle}{fg=DarkGray}
+\setbeamercolor{block title}{bg=ComsatsBlue,fg=white}
+\setbeamercolor{block body}{bg=SoftGray,fg=DarkGray}
+\setbeamercolor{alerted text}{fg=AlertRed}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill\raisebox{2pt}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{8pt}\vspace{4pt}}
+\setbeamersize{text margin left=12mm,text margin right=12mm}
+\setbeamertemplate{itemize item}{\small\textcolor{AlertRed}{$\bullet$}}
+\setbeamertemplate{itemize subitem}{\scriptsize\textcolor{ComsatsBlue}{$\circ$}}
+
+\title{Real-Time Fire, Smoke, and Spark Detection in Video using YOLOv8n and YOLO26m}
+\subtitle{Machine Learning (CSC 354) | Fall 2026}
+\author{Muhammad Uzair (FA23-BCE-098) \and Muhammad Ahmad (FA23-BCE-113)}
+\institute{COMSATS University Islamabad, Lahore Campus\\Supervised by: Dr. Ikramullah Khosa}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\vspace{-12mm}
+\begin{flushright}
+\includegraphics[height=13mm]{figures/comsats_logo.jpeg}
+\end{flushright}
+\end{frame}
+
+\begin{frame}{Outline}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{enumerate}
+\item Introduction
+\item Literature Review
+\item Proposed Solution
+\item Impact and SDGs
+\end{enumerate}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{enumerate}
+\setcounter{enumi}{4}
+\item Results and Discussion
+\item Teamwork and Timeline
+\item Learning and Conclusion
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Introduction}
+\begin{block}{Problem context}
+Industrial fire hazards demand fast detection of flame, smoke, and spark precursors before escalation.
+\end{block}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.55\textwidth}
+\textbf{Safety motivation}\begin{itemize}
+\item International Labour Organization (ILO) fire safety principles emphasize prevention and early warning.
+\item Video monitoring can reduce response time and protect workers and infrastructure.
+\item IntelliSafe FYP context: practical, camera-based hazard detection.
+\end{itemize}
+\end{column}
+\begin{column}{0.41\textwidth}
+\textbf{Aims and objectives}\begin{itemize}
+\item Compare YOLOv8n and YOLO26m on one dataset.
+\item Consolidate eight source labels into fire, smoke, and spark.
+\item Target at least \textbf{15 FPS} for practical real-time use.
+\item Measure accuracy, GFLOPs, memory, and video throughput.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Literature Review}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.49\textwidth}
+\textbf{Detection evolution}\begin{itemize}
+\item Two-stage detectors separate proposal and classification; they improve accuracy but add latency.
+\item YOLO treats detection as a single regression task, supporting real-time deployment.
+\item YOLOv8n prioritizes efficiency; YOLO26m uses higher capacity and modern YOLO advances.
+\end{itemize}
+\textbf{Fire datasets and systems}\begin{itemize}
+\item D-Fire evaluates detection under smoke and fire conditions.
+\item FASDD focuses on fire and smoke datasets and scenes.
+\item Spatial-temporal methods exploit motion and temporal context.
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{alertblock}{Research gap}
+Few practical systems jointly address:
+\begin{itemize}
+\item spark precursor detection,
+\item eight-to-three class consistency,
+\item and the accuracy-versus-complexity tradeoff.
+\end{itemize}
+\end{alertblock}
+\vspace{2mm}
+\begin{block}{Project response}
+A shared 8-class dataset, explicit 3-class merge-NMS, and identical 56-epoch evaluation across two model families.
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Mathematical Model}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.50\textwidth}
+\textbf{Composite training objective}\\[1mm]
+$$\mathcal{L}=\lambda_{CIoU}\mathcal{L}_{CIoU}+\lambda_{BCE}\mathcal{L}_{BCE}+\lambda_{DFL/L1}\mathcal{L}_{DFL/L1}$$
+\begin{itemize}
+\item \textbf{CIoU}: box geometry and overlap.
+\item \textbf{BCE}: object and class confidence.
+\item \textbf{DFL/L1}: distribution and coordinate regression.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{IoU and metrics}\\[1mm]
+$$IoU=\frac{|B_p\cap B_g|}{|B_p\cup B_g|}$$
+$$P=\frac{TP}{TP+FP},\quad R=\frac{TP}{TP+FN}$$
+$$F1=\frac{2PR}{P+R},\quad mAP@50=\operatorname{mean}(AP_{IoU=0.50})$$
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{System Block Diagram}
+\begin{center}
+\includegraphics[height=71mm,width=0.90\textwidth,keepaspectratio]{figures/fig3_1_system_block_diagram.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{8-to-3 Class Consolidation and Merge-NMS}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\textwidth,height=67mm,keepaspectratio]{figures/fig3_2_class_merge_architecture.png}
+\end{column}
+\begin{column}{0.40\textwidth}
+\textbf{Mapping}\begin{itemize}
+\item Fire variants merge to \textbf{fire}
+\item Smoke variants merge to \textbf{smoke}
+\item Spark variants merge to \textbf{spark}
+\end{itemize}
+\textbf{Merge-NMS}\begin{itemize}
+\item Class-aware batched NMS
+\item IoU threshold: 0.60
+\item Per-class confidence thresholds
+\item Final output: three hazard classes
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Inference Flowchart}
+\begin{center}
+\includegraphics[height=72mm,width=0.92\textwidth,keepaspectratio]{figures/fig3_3_inference_flowchart.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Impact of the Proposed Solution}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Societal impact}
+\begin{itemize}
+\item Earlier hazard alerts support evacuation and emergency response.
+\item Continuous video monitoring helps protect plant workers and nearby communities.
+\item Visual evidence can support training and incident review.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{Environmental impact}
+\begin{itemize}
+\item Faster fire and smoke recognition may reduce emissions and toxic exposure.
+\item Early spark detection can limit secondary fires and asset damage.
+\item Efficient models reduce compute demand during routine surveillance.
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Targeted Sustainable Development Goals}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\textbf{\textcolor{AlertRed}{SDG 9: Industry, Innovation, and Infrastructure}}\\Primary CEP target
+\begin{itemize}
+\item Intelligent industrial safety monitoring
+\item Efficient, deployable computer vision
+\end{itemize}
+\textbf{SDG 3: Good Health and Well-Being}
+\begin{itemize}
+\item Occupational safety and injury prevention
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{SDG 8: Decent Work and Economic Growth}
+\begin{itemize}
+\item Safer workplaces and reduced disruption
+\item Protection of people and productive assets
+\end{itemize}
+\begin{alertblock}{Outcome linkage}
+The system supports resilient infrastructure and safer industrial operations without assuming human-operator replacement.
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Dataset and Experimental Setup}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.55\textwidth}
+\includegraphics[width=\textwidth,height=66mm,keepaspectratio]{figures/fig1_1_dataset_distribution.png}
+\end{column}
+\begin{column}{0.42\textwidth}
+\textbf{Dataset}\begin{itemize}
+\item 6,334 Roboflow images
+\item 5,503 train | 581 valid | 250 test
+\item test.mp4: 1,358 frames
+\end{itemize}
+\textbf{Training}\begin{itemize}
+\item NVIDIA Tesla T4, 15 GB
+\item 56 epochs, imgsz = 640
+\item close\_mosaic = 15
+\item YOLO26m GaussianBlurTrainer, p = 0.1
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Training and Validation Curves}
+\begin{center}
+\includegraphics[height=71mm,width=0.92\textwidth,keepaspectratio]{figures/fig4_1_training_curves_comparison.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Quantitative Model Comparison}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.52\textwidth}
+\includegraphics[width=\textwidth,height=66mm,keepaspectratio]{figures/fig4_2_model_comparison.png}
+\end{column}
+\begin{column}{0.44\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Metric & YOLOv8n & YOLO26m\\
+\midrule
+Params & 3.14M & 21.79M\\
+GFLOPs & 8.76 & 75.02\\
+Size & 6.19 MB & 42.0 MB\\
+Raw mAP@50 & 0.6545 & 0.7295\\
+Merged P & 0.8717 & 0.8649\\
+Merged R & 0.5811 & 0.6601\\
+Merged F1 & 0.6974 & 0.7488\\
+Merged mAP@50 & 0.5810 & 0.6670\\
+Merged mAP@50-95 & 0.3484 & 0.3833\\
+Video FPS & 91.87 & 53.97\\
+\bottomrule
+\end{tabularx}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{PR Curves and Confusion Matrices}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\textwidth,height=69mm,keepaspectratio]{figures/fig4_3_pr_curves.png}
+\end{column}
+\begin{column}{0.49\textwidth}
+\includegraphics[width=\textwidth,height=69mm,keepaspectratio]{figures/fig4_4_confusion_matrices.png}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Sample Detections}
+\begin{center}
+\includegraphics[height=71mm,width=0.94\textwidth,keepaspectratio]{figures/fig4_4_detection_samples.png}
+\end{center}
+\end{frame}
+
+\begin{frame}{Discussion}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\begin{block}{Accuracy versus complexity}
+\begin{itemize}
+\item YOLO26m improves merged recall from 0.5811 to 0.6601.
+\item F1 rises from 0.6974 to 0.7488 and mAP@50 from 0.5810 to 0.6670.
+\item Cost rises sharply: 21.79M vs. 3.14M parameters and 75.02 vs. 8.76 GFLOPs.
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{WP 2 tradeoff}
+Both models exceed 15 FPS. YOLO26m gives stronger detection, while YOLOv8n is the edge-oriented choice.
+\end{alertblock}
+\begin{itemize}
+\item \textbf{Deployment:} YOLOv8n for constrained real-time systems.
+\item \textbf{Deployment:} YOLO26m for accuracy-critical GPU servers.
+\item Keep the 8-to-3 merge and class-aware NMS unchanged across deployment tiers.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Teamwork and Tasks Division}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\textbf{Muhammad Uzair\\FA23-BCE-098}\begin{itemize}
+\item Dataset extraction and integrity
+\item YOLO26m architecture
+\item GaussianBlurTrainer
+\item 56-epoch T4 training
+\item Initial 8-to-3 merge-NMS logic
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Muhammad Ahmad\\FA23-BCE-113}\begin{itemize}
+\item YOLOv8n baseline training and comparison
+\item GFLOPs and video FPS benchmarking
+\item Confusion matrix and PR curve generation
+\item Repository unification
+\item CEP Report and Presentation
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Timeline: Weeks 1 to 8}
+\begin{center}
+\begin{tikzpicture}[x=1.08cm,y=0.72cm,every node/.style={font=\scriptsize}]
+\foreach \x/\w in {0/1,1/2,2/3,3/4,4/5,5/6,6/7,7/8} {
+  \node at (\x,-0.55) {W\w};
+}
+\fill[ComsatsBlue!18] (-0.42,0) rectangle (0.42,0.55);
+\fill[ComsatsBlue!18] (-0.42,-0.75) rectangle (1.42,-0.20);
+\fill[ComsatsBlue!18] (1.58,-1.50) rectangle (3.42,-0.95);
+\fill[AlertRed!18] (2.58,-2.25) rectangle (4.42,-1.70);
+\fill[AlertRed!18] (4.58,-3.00) rectangle (5.42,-2.45);
+\fill[ComsatsNavy!18] (5.58,-3.75) rectangle (7.42,-3.20);
+\node[anchor=east] at (-0.65,0.28) {Proposal};
+\node[anchor=east] at (-0.65,-0.47) {Dataset and integrity};
+\node[anchor=east] at (-0.65,-1.22) {Progress 1: YOLO26m};
+\node[anchor=east] at (-0.65,-1.97) {Progress 2: YOLOv8n and Merge-NMS};
+\node[anchor=east] at (-0.65,-2.72) {Progress 3: FPS and analysis};
+\node[anchor=east] at (-0.65,-3.47) {Final Report and Presentation};
+\foreach \x in {0,...,7} \draw[gray!25] (\x-0.5,0.70) -- (\x-0.5,-4.00);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\begin{frame}{Learning from the Project}
+\begin{columns}[t,totalwidth=\textwidth]
+\begin{column}{0.48\textwidth}
+\textbf{Standards and protocols}\begin{itemize}
+\item IEEE-style technical referencing
+\item YOLO training and deployment practices
+\item Roboflow dataset structure and validation
+\item WP 1: engineering knowledge
+\item WP 2: problem analysis
+\item WP 3: design and development
+\item WP 8: individual and team work
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Problem-solving}
+\begin{itemize}
+\item Designed an 8-to-3 class mapping for consistent labels
+\item Diagnosed close-mosaic timing effects
+\item Used class-aware batched NMS for duplicate suppression
+\item Benchmarked accuracy, GFLOPs, and video FPS under identical conditions
+\item Worked across model implementation, evaluation, and reporting
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{block}{What was achieved}
+A complete two-model fire, smoke, and spark detection pipeline was implemented, consolidated to three operational classes, and tested on 250 images plus 1,358 video frames.
+\end{block}
+\begin{itemize}
+\item \textbf{YOLOv8n}: 91.87 FPS; 6.19 MB; F1 0.6974
+\item \textbf{YOLO26m}: 53.97 FPS; 42.0 MB; F1 0.7488
+\item Both exceed the 15 FPS objective.
+\item YOLO26m is preferred for accuracy-critical GPU deployment.
+\item YOLOv8n is preferred for resource-constrained real-time deployment.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Thank You}
+\begin{center}
+\vspace{18mm}
+{\Huge Questions?}\\[8mm]
+{\large Muhammad Uzair and Muhammad Ahmad}\\[2mm]
+Machine Learning (CSC 354)\,|\,Fall 2026
+\end{center}
+\end{frame}
+
+\end{document}
