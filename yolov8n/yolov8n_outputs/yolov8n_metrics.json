@@ -1,0 +1,128 @@
+{
+  "valid": {
+    "split": "valid",
+    "images": 581,
+    "iou_threshold": 0.5,
+    "conf_thresholds": {
+      "fire": 0.5,
+      "smoke": 0.5,
+      "spark": 0.35
+    },
+    "detections_collapsed_by_merge_nms": 4039,
+    "classes": {
+      "fire": {
+        "ground_truth_boxes": 601,
+        "predicted_boxes": 376,
+        "tp": 336,
+        "fp": 40,
+        "fn": 265,
+        "precision": 0.8936,
+        "recall": 0.5591,
+        "f1": 0.6878,
+        "accuracy": 0.5242,
+        "ap50": 0.5409,
+        "ap50_95": 0.3258
+      },
+      "smoke": {
+        "ground_truth_boxes": 453,
+        "predicted_boxes": 284,
+        "tp": 263,
+        "fp": 21,
+        "fn": 190,
+        "precision": 0.9261,
+        "recall": 0.5806,
+        "f1": 0.7137,
+        "accuracy": 0.5549,
+        "ap50": 0.5676,
+        "ap50_95": 0.3712
+      },
+      "spark": {
+        "ground_truth_boxes": 71,
+        "predicted_boxes": 81,
+        "tp": 51,
+        "fp": 30,
+        "fn": 20,
+        "precision": 0.6296,
+        "recall": 0.7183,
+        "f1": 0.6711,
+        "accuracy": 0.505,
+        "ap50": 0.6566,
+        "ap50_95": 0.3104
+      }
+    },
+    "overall": {
+      "tp": 650,
+      "fp": 91,
+      "fn": 475,
+      "precision": 0.8772,
+      "recall": 0.5778,
+      "f1": 0.6967,
+      "accuracy": 0.5345,
+      "map50": 0.5884,
+      "map50_95": 0.3358
+    }
+  },
+  "test": {
+    "split": "test",
+    "images": 250,
+    "iou_threshold": 0.5,
+    "conf_thresholds": {
+      "fire": 0.5,
+      "smoke": 0.5,
+      "spark": 0.35
+    },
+    "detections_collapsed_by_merge_nms": 1803,
+    "classes": {
+      "fire": {
+        "ground_truth_boxes": 218,
+        "predicted_boxes": 136,
+        "tp": 118,
+        "fp": 18,
+        "fn": 100,
+        "precision": 0.8676,
+        "recall": 0.5413,
+        "f1": 0.6667,
+        "accuracy": 0.5,
+        "ap50": 0.5095,
+        "ap50_95": 0.298
+      },
+      "smoke": {
+        "ground_truth_boxes": 213,
+        "predicted_boxes": 148,
+        "tp": 130,
+        "fp": 18,
+        "fn": 83,
+        "precision": 0.8784,
+        "recall": 0.6103,
+        "f1": 0.7202,
+        "accuracy": 0.5628,
+        "ap50": 0.5713,
+        "ap50_95": 0.3706
+      },
+      "spark": {
+        "ground_truth_boxes": 25,
+        "predicted_boxes": 20,
+        "tp": 17,
+        "fp": 3,
+        "fn": 8,
+        "precision": 0.85,
+        "recall": 0.68,
+        "f1": 0.7556,
+        "accuracy": 0.6071,
+        "ap50": 0.6622,
+        "ap50_95": 0.3766
+      }
+    },
+    "overall": {
+      "tp": 265,
+      "fp": 39,
+      "fn": 191,
+      "precision": 0.8717,
+      "recall": 0.5811,
+      "f1": 0.6974,
+      "accuracy": 0.5354,
+      "map50": 0.581,
+      "map50_95": 0.3484
+    }
+  }
+}
