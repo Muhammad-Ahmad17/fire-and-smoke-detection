@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 8
+names: ['6', 'Fire', 'Fire-Smoke', 'Smoke', 'fire', 'smoke', 'spark', 'sparks']
+
+roboflow:
+  workspace: uzairs-workspace-sg232
+  project: fire-smoke-spark-jb5ug-ij10k
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/uzairs-workspace-sg232/fire-smoke-spark-jb5ug-ij10k/dataset/1
