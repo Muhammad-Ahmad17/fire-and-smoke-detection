@@ -1,6 +1,6 @@
 # Fire, Smoke, and Spark Detection (`YOLO26m` vs. `YOLOv8n`)
 
-Collaborative machine learning project (CSC 354 — Fall 2026, COMSATS University Islamabad, Lahore Campus) comparing two object-detection architectures—**`YOLO26m`** and **`YOLOv8n`**—for detecting **fire**, **smoke**, and **spark** hazards in images and video.
+Collaborative machine learning project (CSC 354, Fall 2026, COMSATS University Islamabad, Lahore Campus) comparing two object-detection architectures, **`YOLO26m`** and **`YOLOv8n`**, for detecting **fire**, **smoke**, and **spark** hazards in images and video.
 
 > **Model Attribution:** The **`YOLO26m`** pipeline, dataset preparation, custom `GaussianBlurTrainer` training workflow, trained checkpoint (`yolo26m/yolo26m_outputs/train/weights/best.pt`), and baseline 3-class evaluation under `yolo26m/` were created by **[@Uzair047C](https://github.com/Uzair047C)** (`FA23-BCE-098`) in **[Uzair047C/fyp](https://github.com/Uzair047C/fyp)** (consolidated into `yolo26m/yolo26m_training.ipynb` while preserving all original training/evaluation outputs).
 
